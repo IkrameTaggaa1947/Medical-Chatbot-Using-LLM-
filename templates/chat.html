@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .chat-container {
+            display: flex;
+            gap: 20px;
+            height: 70vh;
+        }
+
+        .chat-box {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            background-color: #34495e;
+            color: white;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #fafafa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            max-width: 80%;
+        }
+
+        .user-message {
+            background-color: #e3f2fd;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .bot-message {
+            background-color: #f5f5f5;
+            border-left: 3px solid #34495e;
+        }
+
+        .input-container {
+            padding: 20px;
+            border-top: 1px solid #ecf0f1;
+            background-color: #fff;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        #userInput:focus {
+            border-color: #34495e;
+        }
+
+        #sendBtn {
+            padding: 12px 24px;
+            background-color: #34495e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+
+        #sendBtn:hover {
+            background-color: #2c3e50;
+        }
+
+        #sendBtn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .info-panel {
+            width: 300px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+
+        .info-panel h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .info-panel ul {
+            list-style: none;
+        }
+
+        .info-panel li {
+            padding: 8px 0;
+            color: #7f8c8d;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .disclaimer {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #856404;
+        }
+
+        .loading {
+            display: none;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .info-panel {
+                width: 100%;
+                order: -1;
+            }
+            
+            .chat-box {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Medical Assistant Chatbot</h1>
+            <p>Get reliable medical information from our AI-powered healthcare assistant</p>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-box">
+                <div class="chat-header">
+                    <h3>Chat with Medical Assistant</h3>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot-message">
+                        <strong>Medical Assistant:</strong> Hello! I'm here to help answer your medical questions based on reliable healthcare information. Please describe your symptoms or ask any health-related question.
+                    </div>
+                </div>
+                
+                <div class="input-container">
+                    <div class="input-group">
+                        <input type="text" id="userInput" placeholder="Ask a medical question..." maxlength="500">
+                        <button id="sendBtn">Send</button>
+                    </div>
+                    <div class="loading" id="loading">Processing your question...</div>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <h3>How to Use</h3>
+                <ul>
+                    <li>Ask about symptoms and conditions</li>
+                    <li>Inquire about treatments and medications</li>
+                    <li>Get information about prevention</li>
+                    <li>Ask about medical procedures</li>
+                    <li>Request general health advice</li>
+                </ul>
+
+                <h3>Example Questions</h3>
+                <ul>
+                    <li>What are the symptoms of diabetes?</li>
+                    <li>How is high blood pressure treated?</li>
+                    <li>What causes heart disease?</li>
+                    <li>How can I prevent infections?</li>
+                </ul>
+
+                <div class="disclaimer">
+                    <strong>Important:</strong> This chatbot provides general medical information only. Always consult with qualified healthcare professionals for diagnosis and treatment decisions.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const loading = document.getElementById('loading');
+
+        function addMessage(message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            
+            if (isUser) {
+                messageDiv.innerHTML = `<strong>You:</strong> ${message}`;
+            } else {
+                messageDiv.innerHTML = `<strong>Medical Assistant:</strong> ${message}`;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showLoading() {
+            loading.style.display = 'block';
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Processing...';
+        }
+
+        function hideLoading() {
+            loading.style.display = 'none';
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Send';
+        }
+
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            addMessage(message, true);
+            userInput.value = '';
+            showLoading();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    addMessage(data.response);
+                } else {
+                    addMessage('Sorry, I encountered an error processing your question. Please try again.');
+                }
+            } catch (error) {
+                addMessage('Sorry, I could not connect to the server. Please check your connection and try again.');
+            }
+
+            hideLoading();
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Auto-focus on input field
+        userInput.focus();
+    </script>
+</body>
+</html>
